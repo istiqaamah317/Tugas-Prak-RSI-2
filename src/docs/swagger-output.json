@@ -1,9 +1,9 @@
 {
   "swagger": "2.0",
   "info": {
-    "title": "Review Kantin API - Tugas 3",
+    "title": "Review Kantin API - Tugas 5",
     "version": "1.0.0",
-    "description": ""
+    "description": "API Sistem Review Kantin dengan Validasi, Error Handling, dan Audit Log"
   },
   "host": "localhost:3000",
   "basePath": "/",
@@ -579,29 +579,124 @@
     "/api/v1/audit-logs/": {
       "get": {
         "description": "",
-        "responses": {
-          "200": {
-            "description": "Daftar audit log"
-          }
-        }
-      },
-      "post": {
-        "description": "",
         "parameters": [
           {
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/AuditLogInput"
-            }
+            "name": "authorization",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Nomor halaman (minimal 1)",
+            "type": "integer",
+            "default": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Jumlah data per halaman (1-100)",
+            "type": "integer",
+            "default": 20
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "Filter berdasarkan action, maksimal 50 karakter",
+            "type": "string"
+          },
+          {
+            "name": "targetTable",
+            "in": "query",
+            "description": "Filter berdasarkan tabel, maksimal 50 karakter",
+            "type": "string"
+          },
+          {
+            "name": "targetId",
+            "in": "query",
+            "description": "Filter berdasarkan ID target, bilangan bulat positif",
+            "type": "integer"
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "description": "Filter berdasarkan ID pengguna, bilangan bulat positif",
+            "type": "integer"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Tanggal awal YYYY-MM-DD",
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Tanggal akhir YYYY-MM-DD",
+            "type": "string",
+            "format": "date"
           }
         ],
         "responses": {
-          "default": {
-            "description": ""
+          "200": {
+            "description": "Daftar audit log"
+          },
+          "400": {
+            "description": "Parameter query tidak valid"
+          },
+          "401": {
+            "description": "Token tidak ditemukan atau tidak valid"
+          },
+          "403": {
+            "description": "Akses hanya untuk admin"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/audit-logs/{id}": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail audit log"
+          },
+          "400": {
+            "description": "ID tidak valid"
+          },
+          "401": {
+            "description": "Token tidak ditemukan atau tidak valid"
+          },
+          "403": {
+            "description": "Akses hanya untuk admin"
+          },
+          "404": {
+            "description": "Catatan audit tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/auth/register": {
@@ -654,6 +749,31 @@
             "description": "Email atau password salah"
           }
         }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Logout berhasil"
+          },
+          "401": {
+            "description": "Belum login / token tidak valid"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/auth/me": {
