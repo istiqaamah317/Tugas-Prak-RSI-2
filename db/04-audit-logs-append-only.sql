@@ -29,3 +29,19 @@ FROM sys.triggers
 WHERE name = 'TR_AUDIT_LOGS_AppendOnly'
   AND parent_id = OBJECT_ID(N'dbo.AUDIT_LOGS');
 GO
+
+-- Memberikan hak akses yang diperlukan untuk aplikasi.
+IF DATABASE_PRINCIPAL_ID(N'ama') IS NULL
+BEGIN
+    THROW 50011, 'Database user ama tidak ditemukan.', 1;
+END;
+GO
+
+GRANT SELECT, INSERT
+ON OBJECT::dbo.AUDIT_LOGS
+TO [ama];
+
+DENY UPDATE, DELETE
+ON OBJECT::dbo.AUDIT_LOGS
+TO [ama];
+GO
