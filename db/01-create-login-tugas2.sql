@@ -3,12 +3,14 @@
 USE master;
 GO
 
-IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = 'ama')
+-- Login harus dibuat secara manual di SSMS
+-- menggunakan password pribadi yang tidak disimpan di repository.
+IF SUSER_ID(N'ama') IS NULL
 BEGIN
-    CREATE LOGIN ama
-        WITH PASSWORD = N'ama_Tugas2026!',
-             DEFAULT_DATABASE = review_kantin;
-END
+    THROW 50012,
+        'SQL Server login ama belum tersedia. Buat login secara manual di SSMS.',
+        1;
+END;
 GO
 
 USE review_kantin;
