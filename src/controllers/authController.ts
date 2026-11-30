@@ -1,3 +1,4 @@
+
 import type { Request, Response, NextFunction } from 'express';
 import { AuthService } from '../services/authService.ts';
 
@@ -14,8 +15,32 @@ export async function register(req: Request, res: Response, next: NextFunction) 
 
 export async function login(req: Request, res: Response, next: NextFunction) {
   try {
-    const result = await authService.login(res.locals.valid.body);
+    const result = await authService.login(res.locals.valid.body, {
+      ipAddress: req.ip ?? 'unknown',
+      userAgent: req.get('user-agent') ?? 'unknown',
+    });
+
     res.status(200).json({ status: 'success', data: result });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function logout(req: Request, res: Response, next: NextFunction) {
+  try {
+    await authService.logout(
+      res.locals.user.id,
+      res.locals.user.role,
+      {
+        ipAddress: req.ip ?? 'unknown',
+        userAgent: req.get('user-agent') ?? 'unknown',
+      }
+    );
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Logout berhasil',
+    });
   } catch (err) {
     next(err);
   }

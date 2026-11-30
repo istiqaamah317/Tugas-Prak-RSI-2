@@ -1,7 +1,12 @@
+
 import swaggerAutogen from 'swagger-autogen';
 
 const doc = {
-  info: { title: 'Review Kantin API - Tugas 3', version: '1.0.0' },
+  info: {
+    title: 'Review Kantin API - Tugas 5',
+    version: '1.0.0',
+    description: 'API Sistem Review Kantin dengan Validasi, Error Handling, dan Audit Log',
+  },
   host: 'localhost:3000',
   schemes: ['http'],
   securityDefinitions: {
@@ -38,9 +43,19 @@ const doc = {
       $password: 'password123',
       $role: 'customer',
     },
-    MenuItemInput: { $stallId: 1, $name: 'Menu Baru', $price: 15000, isAvailable: true },
-    LikeInput: { $reviewId: 1, $userId: 13 },
-    FlagStatusInput: { $status: 'resolved' },
+    MenuItemInput: {
+      $stallId: 1,
+      $name: 'Menu Baru',
+      $price: 15000,
+      isAvailable: true,
+    },
+    LikeInput: {
+      $reviewId: 1,
+      $userId: 13,
+    },
+    FlagStatusInput: {
+      $status: 'resolved',
+    },
     AuditLogInput: {
       $userId: 1,
       $action: 'CREATE',
@@ -51,7 +66,10 @@ const doc = {
   },
 };
 
-const outputFile = './swagger-output.json';
+// Output harus berada di lokasi yang sama dengan file
+// swagger-output.json yang di-import oleh src/index.ts.
+const outputFile = './src/docs/swagger-output.json';
+
 const endpointsFiles = ['./src/index.ts'];
 
 swaggerAutogen()(outputFile, endpointsFiles, doc);

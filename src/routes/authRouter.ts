@@ -1,8 +1,9 @@
+
 import { Router } from 'express';
 import { validate } from '../middlewares/validate.ts';
 import { authenticate } from '../middlewares/authenticate.ts';
 import { registerBody, loginBody } from '../dtos/authDto.ts';
-import { register, login, me } from '../controllers/authController.ts';
+import { register, login, logout, me } from '../controllers/authController.ts';
 
 export const authRouter = Router();
 
@@ -20,6 +21,14 @@ authRouter.post('/login', validate({ body: loginBody }), (req, res, next) => {
   // #swagger.responses[400] = { description: 'Validasi gagal' }
   // #swagger.responses[401] = { description: 'Email atau password salah' }
   return login(req, res, next);
+});
+
+// Logout membutuhkan token yang valid.
+authRouter.post('/logout', authenticate, (req, res, next) => {
+  // #swagger.security = [{ "bearerAuth": [] }]
+  // #swagger.responses[200] = { description: 'Logout berhasil' }
+  // #swagger.responses[401] = { description: 'Belum login / token tidak valid' }
+  return logout(req, res, next);
 });
 
 authRouter.get('/me', authenticate, (req, res, next) => {

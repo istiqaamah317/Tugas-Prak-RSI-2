@@ -28,6 +28,7 @@ import {
 import { setToken, clearToken, getToken } from './lib/token'
 import type { User, LoginPayload, RegisterPayload } from './types/auth'
 import type { Stall, StallPayload } from './types/stall'
+import AuditLogsPage from './components/auditLogsPage'
 
 const PAGE_SIZE = 12
 function FieldError({ message }: { message?: string }) {
@@ -51,6 +52,7 @@ export default function App() {
 
     // Status autentikasi
   const [user, setUser] = useState<User | null>(null)
+  const [activeView, setActiveView] = useState<'stalls' | 'audit'>('stalls')
   const [authMode, setAuthMode] = useState<'login' | 'register' | null>(null)
   const [authLoading, setAuthLoading] = useState(false)
   const [authError, setAuthError] = useState('')
@@ -146,6 +148,7 @@ export default function App() {
   useEffect(() => {
     function handleUnauthorized() {
       setUser(null)
+      setActiveView('stalls')
       setStallFormOpen(false)
       setAuthMode('login')
       setAuthMessage('')
@@ -184,6 +187,7 @@ export default function App() {
 
       setToken(result.token)
       setUser(result.user)
+      setActiveView('stalls')
       setAuthMode(null)
       setFormPassword('')
       setFormConfirmPassword('')
@@ -234,6 +238,7 @@ export default function App() {
   function handleLogout() {
     clearToken()
     setUser(null)
+    setActiveView('stalls')
     setAuthMode(null)
     setAuthMessage('')
     setAuthError('')
@@ -432,6 +437,45 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-6xl px-6 py-10">
+        {/* Navigasi halaman: Audit Log hanya tersedia untuk admin. */}
+        {isAdmin && (
+          <nav
+            aria-label="Navigasi utama"
+            className="mb-8 flex flex-wrap gap-3 border-b border-border pb-4"
+          >
+            <button
+              type="button"
+              aria-pressed={activeView === 'stalls'}
+              onClick={() => setActiveView('stalls')}
+              className={`rounded-lg px-5 py-2.5 text-sm font-semibold transition ${
+                activeView === 'stalls'
+                  ? 'bg-primary text-white'
+                  : 'border border-border bg-surface hover:bg-surface-muted'
+              }`}
+            >
+              Daftar Warung
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={activeView === 'audit'}
+              onClick={() => setActiveView('audit')}
+              className={`rounded-lg px-5 py-2.5 text-sm font-semibold transition ${
+                activeView === 'audit'
+                  ? 'bg-primary text-white'
+                  : 'border border-border bg-surface hover:bg-surface-muted'
+              }`}
+            >
+              Audit Log
+            </button>
+          </nav>
+        )}
+
+        {/* Tampilkan halaman Audit Log hanya untuk admin. */}
+        {activeView === 'audit' && isAdmin ? (
+          <AuditLogsPage />
+        ) : (
+          <>
         {/* Hero */}
         <section className="mb-10 rounded-2xl bg-surface-muted px-8 py-10">
           <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-primary">
@@ -659,6 +703,8 @@ export default function App() {
               Berikutnya
             </button>
           </div>
+        )}
+          </>
         )}
       </main>
       
